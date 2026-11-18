@@ -65,14 +65,14 @@ jobs:
 
 
     - name: 📦 Упаковка артефактов для хостинга
-      uses: actions/upload-pages-artifact@v3
+      uses: actions/upload-pages-artifact@v4
       if: always()
       with:
         path: allure-report
 
     - name: 🚀 Деплой отчёта на GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5
       if: always()
 
     - name: 📲 Отправка пуш-нотификации в Telegram
