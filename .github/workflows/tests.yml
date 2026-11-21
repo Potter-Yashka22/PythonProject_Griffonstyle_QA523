@@ -72,7 +72,7 @@ jobs:
 
     - name: 🚀 Деплой отчёта на GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v5
+      uses: actions/deploy-pages@v4
       if: always()
 
     - name: 📲 Отправка пуш-нотификации в Telegram
