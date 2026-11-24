@@ -74,6 +74,7 @@ jobs:
       id: deployment
       uses: actions/deploy-pages@v4
       if: always()
+      continue-on-error: true
 
     - name: 📲 Отправка пуш-нотификации в Telegram
       if: always()
