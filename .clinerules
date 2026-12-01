@@ -1,0 +1,75 @@
+# Правила написания автотестов (для AI-агента)
+
+## Стек
+- Python 3, Pytest, Selenium WebDriver 4
+- Allure Report (allure-pytest, allure-python-commons)
+- pytest-html, pytest-rerunfailures
+- Локаторы: `selenium.webdriver.common.by.By`
+
+## Фикстуры (tests/conftest.py)
+- `start` (scope='module') — Chrome в headless, 1920x1080, открывает https://griffonstyle.ru/, возвращает `driver`
+- `login_akakiy` (scope='module') — зависит от `start`, выполняет авторизацию под валидными пользователем, возвращает `driver`
+- Использовать фикстуры как аргументы теста: `def test_xxx(start):` или `def test_xxx(login_akakiy):`
+- Не создавать свой `webdriver.Chrome()` внутри тестов
+
+## Обёртки и хелперы (src/sel.py, src/helpers.py)
+- Все действия с браузером через обёртки из `src/sel.py`:
+  - `toFind(driver, by, item)` — поиск элемента с явным ожиданием (15 сек) и скроллом
+  - `toClick(driver, by, item)` — клик по элементу (ожидание кликабельности 25 сек)
+  - `toSend(driver, by, item, text)` — ввод текста + ENTER
+  - `toSelect(driver, by, item, value)` — выбор в выпадающем списке (Select)
+  - `getScreen(driver, num)` — скриншот для отчёта
+- Вспомогательные функции из `src/helpers.py`:
+  - `generate_random_email(base_name)` — генерация уникального email
+  - `validate_category_id(category_id)`, `clean_search_query(raw_query)`, `sort_products_by_price(products, direction)`
+- Не использовать `driver.find_element()` напрямую, если есть подходящая обёртка
+
+## Оформление тестов
+- Импорты: `import pytest`, `import allure`, `from src.sel import *`, `from selenium.webdriver.common.by import By`
+- Маркер обязателен: `@pytest.mark.unit` / `@pytest.mark.integration` / `@pytest.mark.e2e` / `@pytest.mark.smoke` / `@pytest.mark.regression` / `@pytest.mark.slow`
+- Allure-аннотации:
+  - `@allure.story("Краткое описание сценария")` над тестом
+  - `@allure.feature("Название фичи")` — опционально, для группировки
+  - `@allure.step("Заголовок шага")` — можно декоратором над тестом или контекстным менеджером внутри
+- Внутри теста использовать `with allure.step("Описание действия"):` для каждого логического шага
+- Каждый шаг должен содержать действие + проверку (assert) с понятным сообщением об ошибке
+- Логирование: `print(...)` для отладки допустимо, но не заменяет assert
+
+## Пример структуры теста
+```python
+import pytest
+import allure
+from src.sel import *
+from selenium.webdriver.common.by import By
+
+@pytest.mark.unit
+@allure.story("Краткое описание")
+def test_example(start):
+    driver = start
+    with allure.step("Шаг 1: описание действия"):
+        toClick(driver, By.ID, "some-id")
+        assert driver.current_url == "...", "Сообщение об ошибке"
+    with allure.step("Шаг 2: проверка результата"):
+        elem = toFind(driver, By.CSS_SELECTOR, ".selector")
+        assert elem.is_displayed(), "Элемент не отображается"
+```
+
+## Маркеры (pytest.ini)
+- `unit` — модульные/юнит-тесты UI
+- `integration` — интеграционные тесты (последовательность действий)
+- `e2e` — сквозные тесты
+- `smoke` — дымовое тестирование
+- `regression` — регрессионные тесты
+- `slow` — медленные тесты
+- Можно комбинировать: `@pytest.mark.unit @pytest.mark.smoke`
+
+## Запуск
+- `pytest tests/ -v --html=report.html --reruns 2 --reruns-delay 3`
+- С Allure: `pytest tests/ --alluredir=allure-results`
+- По маркерам: `pytest -m unit` или `pytest -m "integration and smoke"`
+
+## Запреты
+- Не использовать `time.sleep()` без необходимости (предпочитать явные ожидания через обёртки)
+- Не хардкодить пароли/токены в коде (использовать переменные окружения)
+- Не создавать дублирующие фикстуры в тестовых файлах — брать из `tests/conftest.py`
+- Не импортировать фикстуры напрямую: `from tests.conftest import start` — использовать как аргумент теста
