@@ -5,9 +5,8 @@ name: Run UI Tests
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
   schedule:
-    - cron: '10 7 * * *'
-    - cron: '20 12 * * *'
     - cron: '35 18 * * *'
 
 permissions:
@@ -42,12 +41,12 @@ jobs:
       run: |
         pip install -r requirements.txt
 
-    - name: Запуск нашего теста каталога плитки
+    - name: Запуск автотестов (unit и integration)
       id: run_tests
       continue-on-error: true
       run: |
         mkdir -p allure-results
-        pytest tests/unit/test_catalog_sorting.py --alluredir=allure-results
+        pytest tests/unit/test_catalog_sorting.py tests/integration/test_addcart.py --alluredir=allure-results
 
     - name: 📊 Устанавливаем Java для Allure
       uses: actions/setup-java@v4
