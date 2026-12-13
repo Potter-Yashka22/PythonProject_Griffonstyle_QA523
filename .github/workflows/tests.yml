@@ -46,7 +46,7 @@ jobs:
       continue-on-error: true
       run: |
         mkdir -p allure-results
-        pytest tests/unit/test_catalog_sorting.py tests/integration/test_addcart.py --alluredir=allure-results
+        pytest tests/unit/test_catalog_sorting.py tests/integration/test_addcart.py tests/e2e/test_full_pom.py --alluredir=allure-results
 
     - name: 📊 Устанавливаем Java для Allure
       uses: actions/setup-java@v4
